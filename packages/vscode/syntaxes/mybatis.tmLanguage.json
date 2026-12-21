@@ -1,0 +1,1 @@
+{"scopeName":"text.xml.mybatis","patterns":[{"name":"meta.embedded.block.sql","begin":"<!\\[CDATA\\[","end":"\\]\\]>","patterns":[{"include":"source.sql"}]},{"name":"variable.parameter.mybatis","match":"[#\\$]\\{[^}]*\\}"},{"include":"text.xml"},{"include":"source.sql"}]}

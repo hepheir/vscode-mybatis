@@ -1,0 +1,9 @@
+node_modules/
+build/
+__pycache__/
+.mypy_cache/
+dist/
+*.spec
+
+runtime/
+artifacts/
