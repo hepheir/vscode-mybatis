@@ -1,0 +1,38 @@
+# mybatis-syntax
+
+MyBatis Mapper XML과 내장 SQL을 위한 CLI와 VS Code 확장입니다. Oracle, MySQL, PostgreSQL, SQLite의 SQL 방언을 모두 지원합니다.
+
+## 기능 요구사항
+
+| 기능 | 제공 환경 | 요구사항 |
+|---|---|---|
+| 린터 · 필수 | CLI, VS Code | XML 문법, 중복 문장 정의, 확인 가능한 `resultMap`·`include` 참조 오류를 검사합니다. 같은 문장 ID의 `databaseId`별 정의를 허용하고, 해당 방언에 따라 SQL을 검사합니다. |
+| 코드 포맷터 · 필수 | CLI, VS Code | Mapper XML과 내장 SQL을 정리합니다. 동적 SQL 태그 구조, `#{}`·`${}` 표현식, 문자열 값과 쿼리의 의미를 보존합니다. |
+| 구문 강조 · 필수 | VS Code | Mapper 태그·속성, 파라미터 표현식, XML 본문과 CDATA 안의 SQL을 구분해 강조합니다. |
+| IntelliSense · 후속 | VS Code | Mapper 태그·속성, `resultMap`·`include` 참조, 선택한 DB의 SQL 키워드를 제안합니다. |
+
+CLI와 VS Code는 같은 SQL 방언 설정을 사용합니다. 여러 DB에서 공유하는 SQL과 `databaseId`로 지정한 DB별 SQL을 모두 처리합니다.
+
+## 사용 방식
+
+- CLI는 파일과 디렉터리를 검사하고, 진단 위치와 메시지를 출력합니다. 오류가 있으면 비정상 종료 코드를 반환합니다. 포맷팅은 변경 필요 여부 확인과 파일에 직접 반영하는 방식을 제공합니다.
+- VS Code 확장은 편집 중 진단을 표시하고 문제 패널에서 해당 위치로 이동할 수 있게 합니다. 문서 서식 지정과 저장 시 포맷팅을 지원합니다.
+- 린터와 포맷터는 CLI와 VS Code에서 처리 로직과 설정을 공유합니다. 동일한 입력과 설정에서 진단 위치·메시지와 포맷팅 결과가 같아야 하며, 포맷팅을 반복해도 결과가 같아야 합니다.
+
+## 연동 예제
+
+Java 8, Spring Framework 5, Tomcat 9를 사용합니다. 서버는 Spring Boot 없이 구성합니다. 예제는 XFDL의 `Form.transaction()`에서 Spring 서버를 거쳐 MyBatis Mapper XML과 DB로 이어지는 흐름을 보여줍니다. CLI와 VS Code 확장은 예제 서버를 실행하지 않아도 사용할 수 있어야 합니다.
+
+## 미정 사항
+
+DB별 최소 지원 버전, CLI 설치 방식과 VS Code Marketplace 배포 여부는 미정입니다.
+
+## 완료 기준
+
+Oracle, MySQL, PostgreSQL, SQLite 각각의 Mapper 예제로 구문 강조, 진단과 포맷팅을 확인합니다. 공통 SQL과 같은 ID를 가진 DB별 SQL을 함께 검증합니다.
+
+## 참고 문서
+
+- [MyBatis Mapper XML](https://mybatis.org/mybatis-3/sqlmap-xml.html)
+- [MyBatis 다중 DB 설정](https://mybatis.org/mybatis-3/configuration#databaseIdProvider)
+- [MyBatis-Spring 설정](https://mybatis.org/spring/factorybean.html)
