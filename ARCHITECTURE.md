@@ -4,7 +4,7 @@
 
 ## 결정
 
-TypeScript core가 XML·Mapper·동적 SQL·위치·포맷 정책을 소유하고 CLI 및 VS Code는 Adapter로 둡니다. SQL 검사 엔진은 **SQLGlot 28.0.0을 우선 채택**하도록 제안합니다. 네 방언을 동일 엔진으로 처리한 실행 근거가 있고 Oracle을 직접 지원하기 때문입니다. Python 프로세스 배포를 수용하는 조건의 결정이며 성능·패키징 실험 이후 확정합니다. node-sql-parser 5.4.0은 순수 JS 배포에는 유리하지만 Oracle 미지원으로 전체 요구사항을 충족하지 못합니다. 임의 Oracle 문법을 PostgreSQL 모드로 검사하지 않습니다.
+TypeScript core가 XML·Mapper·동적 SQL·위치·포맷 정책을 소유하고 CLI 및 VS Code는 Adapter로 둡니다. SQL 검사 엔진은 **SQLGlot 28.0.0을 채택**합니다. 네 방언을 동일 엔진으로 처리한 실행 근거가 있고 Oracle을 직접 지원하기 때문입니다. 사용자 승인에 따라 **플랫폼별 PyInstaller onedir 번들**로 Python 런타임을 함께 배포합니다. 아래 런타임 실험은 macOS arm64 범위의 근거이며 다른 플랫폼 지원 완료를 뜻하지 않습니다. node-sql-parser 5.4.0은 순수 JS 배포에는 유리하지만 Oracle 미지원으로 전체 요구사항을 충족하지 못합니다. 임의 Oracle 문법을 PostgreSQL 모드로 검사하지 않습니다.
 
 SQLGlot의 성공은 DB 실행 가능성 보장이 아닙니다. 관대한 파서이며 DB 스키마·함수·버전 검증도 별개입니다. SQLGlot AST 재출력을 원문 포맷터로 사용하지 않습니다. SQL Formatter 15.6.10을 정적 SQL 포맷 Adapter 후보로 사용하되 원문 보존 검증을 거칩니다.
 
@@ -128,9 +128,131 @@ for db,s in [('oracle',"SELECT NVL(name, 'x') FROM users WHERE ROWNUM <= 5"),('m
 | JSqlParser | JVM 프로세스 Adapter 필요 | 별도 JVM 또는 번들 JRE와 JAR | 이번 실행 미검증, 채택 근거 부족 |
 | SQL Formatter 15.6.10 | JS 직접 호출 | npm 번들 | 정적 구간 포맷 후보, 검사 용도 제외 |
 
-Python 외부 설치를 요구할지 플랫폼별로 번들할지는 미정입니다. VS Code Web에서는 로컬 Python 프로세스를 실행할 수 없으므로 초기 대상은 데스크톱 확장으로 제한하는 제안입니다. 원격 개발에서는 프로세스 실행 호스트를 명시해야 합니다. 네이티브 번들 크기·시작 시간·메모리는 아직 측정하지 않았습니다.
+기본 배포는 플랫폼별 onedir 번들로 확정합니다. 사용자 Python+venv는 비교 대상으로 검증했으며 별도 제품 옵션으로 확정하지 않았습니다. VS Code Web에서는 로컬 Python 프로세스를 실행할 수 없으므로 초기 대상은 데스크톱 확장입니다. macOS arm64의 크기·시작 시간은 아래 실험을 참고하며 메모리는 미측정입니다.
 
 최종 구현 전에는 방언별 JOIN/CTE/DDL/UPSERT/인용/주석/Oracle q-quote·계층 쿼리와 DB 최소 버전별 코퍼스를 확장합니다. XML 오류 복구, 외부 참조, databaseId 대체, include 순환, 동적 분기, 파라미터 속성, 이모지·CRLF·엔티티·CDATA·다른 파일의 위치를 검증합니다. CLI·확장 계약 테스트에서 같은 문서·설정의 진단 위치·메시지 및 포맷 결과를 비교합니다. 포맷 반복 멱등성, 문자열·주석·표현식 보존과 가능하면 MyBatis가 생성한 BoundSql 동등성을 확인합니다. 실제 DB 실행 및 VS Code 강조·문제 이동·저장 시 포맷은 별도 통합 검증입니다.
+
+## SQLGlot 런타임 배포 결정과 실험
+
+환경: macOS 26.6.1 Darwin arm64, Python 3.9.6, SQLGlot 28.0.0, PyInstaller 6.17.0, mypy 1.19.0, TypeScript 5.9.3, @types/node 22.10.2. 프로젝트 파일 변경 없음. venv는 앞선 임시 검증 환경을 재사용하여 빌드·mypy 의존성이 함께 포함되므로 79MiB는 순수 사용자 런타임 크기가 아니다. 완전한 전이 의존성 해시 잠금은 이번 실험에서 하지 않았다.
+
+### 실측
+
+PATH=/nonexistent인 자식 프로세스를 Node spawnSync로 호출했다. Oracle SELECT 1은 ok:true, SELECT * FROM WHERE id =는 ok:false를 반환했다. 구문 오류도 JSON 응답 프로토콜이 정상 종료하므로 프로세스 종료 0이며 제품 CLI가 별도 종료 코드를 결정해야 한다.
+
+| 방식 | 디스크 크기 du -sh | 새 프로세스 3회 왕복(ms) | 결과 |
+|---|---:|---|---|
+| 절대 경로 venv Python | 79MiB (개발 의존성 포함) | 283,258,280 | 성공 |
+| PyInstaller onedir | 14MiB | 4239,91,92 | 성공 |
+| PyInstaller onefile | 5.5MiB | 3698,3244,3260 | 성공 |
+| PATH의 python3 | 해당 없음 | 1,0,0 | ENOENT |
+
+이는 한 머신의 순차 실행 관찰이며 정밀 벤치마크가 아니다. OS 캐시를 통제하지 않았고 첫 실행 비용과 warm 비용을 분리해 제시했다. 압축 npm/VSIX 크기와 네트워크 차단은 측정하지 않았다. PATH에서 Python이 없다는 조건은 Python이 머신에 전혀 설치되지 않은 조건과 다르다. 번들 내부 인터프리터로 동작했고 외부 Python 탐색을 하지 않았다.
+
+### 실제 VS Code 검증
+
+별도 user-data-dir 및 extensions-dir로 개발 확장을 실행했다. extensionKind workspace, activationEvents *의 activate가 onedir를 PATH=/nonexistent로 호출하여 host-result.json에 status:0 및 ok:true/Select를 기록했다. exthost.log에 local-probe.mybatis-runtime-probe 활성화가 기록되었다. 실제 Electron 43.8.6/Node 24.22.1 확장 호스트 실행이며 Node 모의 호출과 구분된다. VSIX 패키징·설치·Marketplace 배포, 사용자 UI 기능은 검증하지 않았다.
+
+### 재현
+
+원 실험 보고서는 `/tmp/mybatis-runtime-probe/REPORT.md`이며 임시 자료는 삭제될 수 있으므로 재현용 소스를 아래에 함께 보존합니다. Python engine은 mypy --strict 통과했고 Node와 확장 TS는 tsc --strict 통과했다.
+
+```sh
+mkdir -p /tmp/mybatis-runtime-probe/extension /tmp/mybatis-parser-probe
+cd /tmp/mybatis-runtime-probe
+python3 -m venv /tmp/mybatis-parser-probe/venv
+/tmp/mybatis-parser-probe/venv/bin/pip install sqlglot==28.0.0 pyinstaller==6.17.0 mypy==1.19.0
+npm install --save-exact typescript@5.9.3 @types/node@22.10.2
+/tmp/mybatis-parser-probe/venv/bin/mypy --strict engine.py
+/tmp/mybatis-parser-probe/venv/bin/pyinstaller --noconfirm --onedir --collect-all sqlglot --name engine-dir engine.py
+/tmp/mybatis-parser-probe/venv/bin/pyinstaller --noconfirm --onefile --collect-all sqlglot --name engine-one engine.py
+node_modules/.bin/tsc --strict --module commonjs --target es2022 --skipLibCheck probe.ts extension/extension.ts
+node probe.js
+code --new-window --user-data-dir /tmp/mybatis-runtime-probe/code-user --extensions-dir /tmp/mybatis-runtime-probe/code-extensions --extensionDevelopmentPath=/tmp/mybatis-runtime-probe/extension /tmp/mybatis-runtime-probe
+cat host-result.json
+```
+
+### 권장 및 배포 범위
+
+사용자 승인으로 기본 배포를 플랫폼별 onedir 번들로 확정한다. 설치 후 Python·pip·네트워크에 의존하지 않고 onefile의 반복 추출 비용을 피한다. 에디터에서는 장기 프로세스를 사용해 시작 비용을 분산한다. onefile은 휴대성 대안이나 이번 시작 비용이 크다. 사용자 Python+venv를 향후 고급 옵션으로 제공한다면 명시적인 경로 설정을 허용하고 전용 캐시/venv에 고정 SQLGlot을 설치하며 기존 사용자 환경을 수정하지 않는다. Python 부재·잘못된 버전·venv 생성 실패·wheel 부재를 구분해야 한다. 깨끗한 venv 생성 및 오프라인 wheelhouse 설치는 이번에 미검증이다.
+
+npm은 core와 플랫폼별 런타임 패키지를 나누고 os/cpu (Linux는 libc도 고려) 및 optionalDependencies로 선택하는 안을 권장한다. optional dependency 생략 설치도 가능하므로 런타임 부재를 명확히 진단하고 런타임 설치 때 인터넷 다운로드를 강제하지 않는다. npm tarball 오프라인 설치에는 선택된 런타임 패키지까지 사전 확보해야 한다. 실제 npm pack/install 실험은 하지 않았다.
+
+VSIX는 vsce package --target darwin-arm64 등으로 플랫폼별 런타임을 포함한다. workspace 확장으로 Remote SSH/Container/WSL의 원격 extension host에서 실행하고 원격 OS/아키텍처에 맞는 번들을 선택해야 한다. 로컬 Mac 바이너리를 Linux 원격에 사용하지 않는다. 순수 웹 확장은 child_process 기반 런타임을 실행할 수 없으므로 별도 원격 엔진이 필요하다.
+
+Windows/Linux, Intel Mac, Alpine/musl, Remote SSH/Container/WSL, 오프라인 네트워크 차단, 코드 서명·notarization·Gatekeeper 다운로드 격리, 백신, 읽기 전용 또는 noexec 임시 폴더는 실제 검증하지 않았다. PyInstaller는 해당 OS에서 빌드해야 하며 각 플랫폼 네이티브 CI와 깨끗한 설치 검증이 필요하다. 이번 번들은 배포용 서명 산출물이 아니다.
+
+### 공식 근거
+
+- https://pyinstaller.org/en/stable/operating-mode.html : Python 인터프리터 포함, 외부 Python 불필요, OS별 빌드, onefile 임시 추출. 문서는 현재 stable이며 실험 고정 버전과 구분한다.
+- https://code.visualstudio.com/api/working-with-extensions/publishing-extension#platformspecific-extensions : 플랫폼별 VSIX와 target.
+- https://code.visualstudio.com/api/advanced-topics/remote-extensions : extensionKind 및 원격 extension host 배치.
+- https://docs.npmjs.com/cli/v11/configuring-npm/package-json : os/cpu/libc/optionalDependencies 설정.
+
+### 재현용 소스
+
+아래 경로를 `/tmp/mybatis-runtime-probe` 아래에 저장한 후 위 명령을 실행합니다. 임시 프로토타입이며 제품 구현이 아닙니다.
+
+`engine.py`:
+
+```python
+import json
+import sys
+from typing import Any
+import sqlglot
+
+def main() -> None:
+    for line in sys.stdin:
+        try:
+            request: dict[str, Any] = json.loads(line)
+            tree = sqlglot.parse_one(str(request['sql']), read=str(request['dialect']))
+            print(json.dumps({'ok': True, 'type': type(tree).__name__}), flush=True)
+        except Exception as error:
+            print(json.dumps({'ok': False, 'error': str(error)}), flush=True)
+
+if __name__ == '__main__':
+    main()
+```
+
+`probe.ts`:
+
+```typescript
+import {spawnSync} from 'node:child_process';
+import {performance} from 'node:perf_hooks';
+const base='/tmp/mybatis-runtime-probe';
+for(const [name,exe,args] of [
+ ['venv','/tmp/mybatis-parser-probe/venv/bin/python',[base+'/engine.py']],
+ ['onedir',base+'/dist/engine-dir/engine-dir',[]],
+ ['onefile',base+'/dist/engine-one',[]],
+ ['missing-python','python3',[base+'/engine.py']]
+] as const){
+ const times:number[]=[];
+ for(let i=0;i<3;i++){
+  const start=performance.now();
+  const result=spawnSync(exe,[...args],{env:{PATH:'/nonexistent'},input:'{"sql":"SELECT 1","dialect":"oracle"}\n{"sql":"SELECT * FROM WHERE id =","dialect":"oracle"}\n',encoding:'utf8'});
+  times.push(Math.round(performance.now()-start));
+  if(i===0) console.log(JSON.stringify({name,status:result.status,error:result.error?.message,stdout:result.stdout,stderr:result.stderr}));
+ }
+ console.log(JSON.stringify({name,milliseconds:times}));
+}
+```
+
+`extension/package.json`:
+
+```json
+{"name":"mybatis-runtime-probe","publisher":"local-probe","version":"0.0.1","engines":{"vscode":"^1.80.0"},"main":"./extension.js","activationEvents":["*"],"extensionKind":["workspace"]}
+```
+
+`extension/extension.ts`:
+
+```typescript
+import {spawnSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+export function activate():void {
+ const r=spawnSync('/tmp/mybatis-runtime-probe/dist/engine-dir/engine-dir',[],{env:{PATH:'/nonexistent'},input:'{"sql":"SELECT 1","dialect":"oracle"}\n',encoding:'utf8'});
+ writeFileSync('/tmp/mybatis-runtime-probe/host-result.json',JSON.stringify({status:r.status,stdout:r.stdout,stderr:r.stderr,error:r.error?.message,host:process.versions}));
+}
+```
 
 ## 공식 근거
 
