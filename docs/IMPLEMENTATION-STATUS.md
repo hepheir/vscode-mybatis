@@ -1,5 +1,13 @@
 # 구현 및 로컬 검증 상태
 
+## 2026-12-22 병합 시점 갱신
+
+공유 설정 검증, 빈 XML 진단, include 확장·순환 및 databaseId별 참조 선택, 보수적 XML 태그 포맷, VS Code `mybatis-syntax.dialect` UI 설정과 열린 Mapper 재진단을 구현했습니다. Oracle/MySQL/PostgreSQL/SQLite를 지원하며 확장 전용 XML 변경은 필요하지 않습니다. `scripts/build-runtime.sh`와 `scripts/materialize-runtime.sh`로 onedir 빌드 및 링크 실파일 복사를 제공합니다.
+
+최신 Node 테스트는 21개, Python unittest는 네 방언 하위 검증을 포함한 1개입니다. 설치 VSIX 테스트 호스트에서 네 방언 전환과 포맷 편집 반환 및 요청 전후 XML 보존을 확인했습니다. 일반 창 시각적 강조와 실제 DB 실행, 다른 플랫폼, 원격 CI는 검증하지 않았습니다. 동적 SQL은 확정 가능한 경로만 검사하며 불확정 구간은 보존합니다. 동기 Python 호출의 에디터 지연 가능성과 장기 프로세스·취소 지원은 남아 있습니다. 바이너리와 임시 검증 보고서는 병합 대상에 넣지 않습니다.
+
+## 최초 구현 당시 기록 (아래 미완료 목록은 당시 기준)
+
 2026-12-21 macOS arm64. 공통 core의 인터페이스와 한계는 packages/core/README.md를 참조합니다. IntelliSense는 후속 범위이며 구현하지 않았습니다.
 
 ## 실행 및 산출물
