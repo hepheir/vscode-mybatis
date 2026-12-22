@@ -30,3 +30,7 @@ Node 핵심 테스트 10/10와 Python 테스트 1/1 모두 성공: 실행한 자
 ## 남은 작업
 
 Windows/Linux/Intel macOS/Remote/웹 및 서명·notarization·오프라인 새 머신은 미검증입니다. 현재 npm manifest는 darwin arm64만 허용합니다. 플랫폼별 선택 패키지 및 CI 릴리스 산출물은 후속 작업입니다. 동적 SQL 전체 경로 검사, include 확장·순환과 DB별 참조 선택, XML 태그 포맷, 완전한 XML 의미 검증, 비동기 장기 엔진 및 에디터 지연 방지, 취소 및 설정 스키마 검증은 미완료입니다. 이번 확장과 CLI는 최소 연결 구현이며 제품 요구사항 전체 완료로 간주하지 않습니다.
+
+## CI 소스 설치와 배포 플랫폼 구분
+
+루트 package.json 및 lockfile의 os/cpu 제한은 소스 개발 의존성 설치까지 차단하므로 제거했습니다. Linux CI에서는 Python 소스 엔진으로 검사하며 macOS arm64 onedir 바이너리를 실행하지 않습니다. 이 변경이 Linux용 런타임 배포 지원을 뜻하지는 않습니다. 플랫폼별 VSIX target과 런타임 경로 선택은 그대로 유지합니다.

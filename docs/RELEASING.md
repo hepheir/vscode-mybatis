@@ -23,3 +23,13 @@ PAT, 앱 계정, 별도 사용자 및 이슈/PR 권한은 사용하지 않습니
 로컬 검증: node --test tools/release/test.cjs
 커밋 및 버전 판정, Release 복구 후 중복 방지, 403 실패를 검증합니다.
 기존 checks CI의 Linux EBADPLATFORM은 별도 수정 대상입니다.
+
+## VSIX 자산
+
+macos-15 arm64에서 Python 3.11로 태그별 격리 worktree를 빌드합니다.
+태그 버전은 RELEASE_VERSION으로 VSIX manifest에 적용하고 소스 manifest는 복원합니다.
+기존 업로드 완료 자산은 건너뛰며 누락/중단된 자산은 재빌드하여 교체합니다.
+패키징 도입 전 태그는 자산 복구에서 제외합니다. npm 의존성은 잠금 파일로 설치합니다.
+현재 구현의 로컬 검증에서는 VSIX 내부 Mach-O arm64 엔진과 Python/SQLGlot 파일을
+확인했고 격리된 VS Code extensions 디렉터리에 설치했습니다.
+새 main 푸시 및 실제 GitHub 자산 업로드는 수행하지 않았습니다.
