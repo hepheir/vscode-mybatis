@@ -69,3 +69,13 @@ main 자동 릴리스는 태그 버전을 VSIX 내부 manifest에도 적용합�
 공식 안내: [VSIX 패키징](https://code.visualstudio.com/api/working-with-extensions/publishing-extension),
 [VSIX 설치](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace),
 [GitHub arm64 러너](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+## 문제 해결 로그
+
+VS Code의 **보기 → 출력(Output)**에서 **MyBatis Syntax** 채널을 선택하세요.
+활성화 및 번들 런타임 상태, 포맷 실행과 편집 수·변경 없음, 실패를 확인할 수 있습니다.
+진단 실행·취소와 소요 시간은 Debug 수준에만 기록하여 평소 편집 로그를 줄입니다.
+명령 팔레트의 **Developer: Set Log Level...**에서 **MyBatis Syntax**를 선택하고
+**Debug**로 변경해 재현한 뒤, 확인이 끝나면 **Info**로 되돌리세요.
+SQL/XML 원문, 파일 경로와 원문을 포함할 수 있는 예외 상세는 기록하지 않습니다.
+공식 API: https://code.visualstudio.com/api/references/vscode-api#LogOutputChannel
