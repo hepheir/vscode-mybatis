@@ -19,7 +19,18 @@ function element(n:CstNode):Element {
  const open=tokens(n,'START_CLOSE')[0]; const close=tokens(n,'SLASH_OPEN')[0];
  return {name:tokens(n,'Name')[0].image,attrs,start:n.location!.startOffset,end:n.location!.endOffset!+1,bodyStart:open?open.endOffset!+1:n.location!.endOffset!,bodyEnd:close?.startOffset??n.location!.endOffset!,children:nodes(n,'content').flatMap(c=>nodes(c,'element').map(element))};
 }
-function read(doc:Document):{root?:Element;diagnostics:Diagnostic[]} {
+type Parsed={root?:Element;diagnostics:Diagnostic[]};
+const parsedDocuments=new Map<string,{text:string;parsed:Parsed}>();
+function read(doc:Document):Parsed {
+ const cached=parsedDocuments.get(doc.uri);
+ if(cached?.text===doc.text)return cached.parsed;
+ const parsed=readUncached(doc);
+ parsedDocuments.delete(doc.uri);
+ if(doc.text.length<=2*1024*1024)parsedDocuments.set(doc.uri,{text:doc.text,parsed});
+ while(parsedDocuments.size>8)parsedDocuments.delete(parsedDocuments.keys().next().value!);
+ return parsed;
+}
+function readUncached(doc:Document):Parsed {
  const p=parse(doc.text); const diagnostics:Diagnostic[]=[];
  for(const e of p.lexErrors) diagnostics.push({uri:doc.uri,start:e.offset,end:e.offset+e.length,code:'xml',message:e.message,severity:'error'});
  for(const e of p.parseErrors) diagnostics.push({uri:doc.uri,start:Number.isFinite(e.token.startOffset)?e.token.startOffset:doc.text.length,end:Number.isFinite(e.token.endOffset)?e.token.endOffset!+1:doc.text.length,code:'xml',message:e.message,severity:'error'});
@@ -60,9 +71,11 @@ export async function analyzeAsync(documents:Document[],config:Config,executable
 export function analyze(documents:Document[],config:Config,engine:SqlEngine):Diagnostic[]{
  const diagnostics:Diagnostic[]=[];const loaded=documents.map(doc=>({doc,...read(doc)}));
  const add=(doc:Document,e:Element,code:string,message:string,severity:'error'|'warning'='error'):void=>{diagnostics.push({uri:doc.uri,start:e.start,end:e.end,code,message,severity});};
- const defs: {doc:Document;ns:string;e:Element;kind:string}[]=[];
- for(const item of loaded){diagnostics.push(...item.diagnostics);const {doc,root}=item;if(!root)continue;if(root.name!=='mapper'||!root.attrs.namespace){add(doc,root,'mapper','mapper namespace is required');continue;}for(const e of root.children){if(!e.attrs.id)continue;const kind=e.name==='resultMap'?'resultMap':e.name==='sql'?'sql':'statement';if(defs.some(d=>d.ns===root.attrs.namespace&&d.e.attrs.id===e.attrs.id&&d.e.attrs.databaseId===e.attrs.databaseId&&d.kind===kind))add(doc,e,'duplicate','Duplicate definition');defs.push({doc,ns:root.attrs.namespace,e,kind});}}
- const select=(kind:string,ref:string,ns:string,dialect:Dialect)=>{const qualified=ref.includes('.')?ref:`${ns}.${ref}`;const choices=defs.filter(d=>d.kind===kind&&`${d.ns}.${d.e.attrs.id}`===qualified);return choices.find(d=>d.e.attrs.databaseId&&config.databaseIds[d.e.attrs.databaseId]===dialect)??choices.find(d=>!d.e.attrs.databaseId);};
+ type Definition={doc:Document;ns:string;e:Element;kind:string};
+ const index=new Map<string,Definition[]>();
+ const key=(kind:string,qualified:string):string=>JSON.stringify([kind,qualified]);
+ for(const item of loaded){diagnostics.push(...item.diagnostics);const {doc,root}=item;if(!root)continue;if(root.name!=='mapper'||!root.attrs.namespace){add(doc,root,'mapper','mapper namespace is required');continue;}for(const e of root.children){if(!e.attrs.id)continue;const kind=e.name==='resultMap'?'resultMap':e.name==='sql'?'sql':'statement';const k=key(kind,`${root.attrs.namespace}.${e.attrs.id}`);const entries=index.get(k)??[];if(entries.some(d=>d.e.attrs.databaseId===e.attrs.databaseId))add(doc,e,'duplicate','Duplicate definition');entries.push({doc,ns:root.attrs.namespace,e,kind});index.set(k,entries);}}
+ const select=(kind:string,ref:string,ns:string,dialect:Dialect)=>{const qualified=ref.includes('.')?ref:`${ns}.${ref}`;const choices=(index.get(key(kind,qualified))??[]);return choices.find(d=>d.e.attrs.databaseId&&config.databaseIds[d.e.attrs.databaseId]===dialect)??choices.find(d=>!d.e.attrs.databaseId);};
  type Piece={sql:string;locations:{uri:string;offset:number}[]};
  const expand=(doc:Document,e:Element,ns:string,dialect:Dialect,stack:Element[]):Piece|undefined=>{
   if(stack.includes(e)||stack.length>32){add(doc,e,'include-cycle','Cyclic or excessive include expansion');return;}

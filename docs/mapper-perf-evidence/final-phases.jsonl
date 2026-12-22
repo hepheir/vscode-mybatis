@@ -1,0 +1,10 @@
+{"name":"activation-start","ms":822.993916}
+{"name":"activation-setup","ms":823.344416}
+{"name":"check-start","ms":1238.6215}
+{"name":"search-complete","ms":1305.909458}
+{"name":"file-load-complete","ms":1356.939583}
+{"name":"config-load","ms":1357.351666}
+{"name":"parse-index-start","ms":1357.746416}
+{"name":"python-start","ms":1392.5525}
+{"name":"python-complete","ms":1993.62925}
+{"name":"publication-start","ms":2002.618833}
