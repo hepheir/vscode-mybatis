@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc && esbuild packages/vscode/src/extension.ts --bundle --platform=node --external:vscode --outfile=build/vscode/src/extension.js",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test tests/core.cjs",
+    "test": "npm run build && node --test tests/*.cjs",
     "package:vsix": "node scripts/package-vsix.cjs"
   },
   "keywords": [],
