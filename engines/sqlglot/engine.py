@@ -12,7 +12,7 @@ def main() -> None:
             print(json.dumps({'ok': True, 'type': type(tree).__name__}), flush=True)
         except ParseError as error:
             detail = error.errors[0] if error.errors else {}
-            print(json.dumps({'ok': False, 'error': str(error), 'line': detail.get('line'), 'col': detail.get('col')}), flush=True)
+            print(json.dumps({'ok': False, 'error': detail.get('description') or str(error), 'line': detail.get('line'), 'col': detail.get('col')}), flush=True)
         except Exception as error:
             print(json.dumps({'ok': False, 'error': str(error)}), flush=True)
 

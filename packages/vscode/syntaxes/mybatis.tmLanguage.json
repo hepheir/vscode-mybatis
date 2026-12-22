@@ -1,1 +1,57 @@
-{"scopeName":"text.xml.mybatis","patterns":[{"name":"meta.embedded.block.sql","begin":"<!\\[CDATA\\[","end":"\\]\\]>","patterns":[{"include":"source.sql"}]},{"name":"variable.parameter.mybatis","match":"[#\\$]\\{[^}]*\\}"},{"include":"text.xml"},{"include":"source.sql"}]}
+{
+  "scopeName": "text.xml.mybatis",
+  "patterns": [
+    {
+      "name": "comment.block.xml",
+      "begin": "<!--",
+      "end": "-->"
+    },
+    {
+      "name": "meta.embedded.block.sql",
+      "begin": "<!\\[CDATA\\[",
+      "end": "\\]\\]>",
+      "patterns": [
+        {
+          "name": "variable.parameter.mybatis",
+          "match": "[#\\$]\\{[^}]*\\}"
+        },
+        {
+          "include": "source.sql"
+        }
+      ]
+    },
+    {
+      "name": "variable.parameter.mybatis",
+      "match": "[#\\$]\\{[^}]*\\}"
+    },
+    {
+      "name": "meta.tag.xml",
+      "begin": "</?[A-Za-z_:][\\w:.-]*",
+      "end": "/?>",
+      "beginCaptures": {
+        "0": {
+          "name": "entity.name.tag.xml"
+        }
+      },
+      "patterns": [
+        {
+          "name": "string.quoted.double.xml",
+          "begin": "\"",
+          "end": "\""
+        },
+        {
+          "name": "string.quoted.single.xml",
+          "begin": "'",
+          "end": "'"
+        },
+        {
+          "name": "entity.other.attribute-name.xml",
+          "match": "[\\w:.-]+(?=\\s*=)"
+        }
+      ]
+    },
+    {
+      "include": "source.sql"
+    }
+  ]
+}

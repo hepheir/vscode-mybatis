@@ -36,3 +36,5 @@ Oracle, MySQL, PostgreSQL, SQLite 각각의 Mapper 예제로 구문 강조, 진�
 - [MyBatis Mapper XML](https://mybatis.org/mybatis-3/sqlmap-xml.html)
 - [MyBatis 다중 DB 설정](https://mybatis.org/mybatis-3/configuration#databaseIdProvider)
 - [MyBatis-Spring 설정](https://mybatis.org/spring/factorybean.html)
+
+VS Code 설정의 **MyBatis Syntax › Dialect** (`mybatis-syntax.dialect`)에서 Oracle(기본값), MySQL, PostgreSQL, SQLite를 선택합니다. 열린 Mapper의 진단과 다음 포맷 요청에 즉시 반영되며 XML 수정은 필요하지 않습니다. 기존 `databaseId`와 `mybatis-syntax.json`의 `databaseIds` 매핑은 계속 우선 적용됩니다.

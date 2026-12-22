@@ -328,3 +328,9 @@ export function activate():void {
 - [VS Code embedded languages](https://code.visualstudio.com/api/language-extensions/embedded-languages): 내장 언어 scope 및 언어 기능 연결.
 - [MyBatis-Spring 호환표](https://mybatis.org/spring/): 2.1은 Java 8+, Spring 5.x, MyBatis 3.5+ 조합.
 - [Tomcat 버전 표](https://tomcat.apache.org/whichversion.html): Tomcat 9는 Java 8+ 및 Servlet 4.0 조합.
+
+## 2026-12-22 자체 리뷰 보완
+
+
+
+설정 기본값과 파일 파싱·검증은 core에서 공유하고 각 호스트는 설정 파일 경로와 UI/종료 코드만 결정합니다. 방언마다 달라지는 엔진 동작은 SQLGlot dialect 인자로 위임하며 동일 로직을 네 전략 클래스로 복제하지 않습니다. 포맷터의 Oracle/plsql 및 PostgreSQL/postgresql 이름 매핑만 실제 차이입니다. 빈 XML은 정상 진단으로 반환하며 포맷 편집을 생성하지 않습니다.

@@ -1,6 +1,6 @@
 {
   "name": "mybatis-syntax",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mapper XML SQL lint and conservative formatting",
   "main": "./build/vscode/src/extension.js",
   "directories": {
@@ -76,6 +76,29 @@
           "meta.embedded.block.sql": "sql"
         }
       }
-    ]
+    ],
+    "configuration": {
+      "title": "MyBatis Syntax",
+      "properties": {
+        "mybatis-syntax.dialect": {
+          "type": "string",
+          "enum": [
+            "oracle",
+            "mysql",
+            "postgres",
+            "sqlite"
+          ],
+          "enumDescriptions": [
+            "Oracle",
+            "MySQL",
+            "PostgreSQL",
+            "SQLite"
+          ],
+          "default": "oracle",
+          "scope": "resource",
+          "description": "SQL dialect used to diagnose and format Mapper statements without databaseId. Standard databaseId mappings remain authoritative."
+        }
+      }
+    }
   }
 }

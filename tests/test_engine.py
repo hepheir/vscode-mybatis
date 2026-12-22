@@ -12,6 +12,9 @@ class EngineTests(unittest.TestCase):
                 rows = [json.loads(line) for line in result.stdout.splitlines()]
                 self.assertTrue(rows[0]['ok'])
                 self.assertFalse(rows[1]['ok'])
+                self.assertNotIn('\x1b', rows[1]['error'])
+                self.assertIsInstance(rows[1]['line'], int)
+                self.assertIsInstance(rows[1]['col'], int)
 
 if __name__ == '__main__':
     unittest.main()
