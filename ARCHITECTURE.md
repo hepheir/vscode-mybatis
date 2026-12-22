@@ -1,6 +1,6 @@
 # 구조 설계 및 SQL 파서 실행 검증
 
-2026-12-21 develop README 요구사항 기준 설계입니다. 제품 구현은 아직 없습니다.
+2026-12-21 develop README 요구사항 기준 설계와 런타임 실험을 보존한 문서입니다. 아래 다이어그램은 구현 작업 브랜치 `Hepheir/design-mybatis-syntax-architecture`에서 검증한 동작을 반영합니다. 이번 develop 커밋은 이 문서만 변경하며 구현 코드·VSIX를 포함하거나 기능 브랜치를 병합하지 않습니다.
 
 ## 결정
 
@@ -30,19 +30,83 @@ examples/{mappers,spring5-tomcat9,xfdl}/
 
 루트 `tests/{fixtures,contract,integration}`에 네 방언·공통·동적 예제를 둡니다. 루트 `examples/mappers/{oracle,mysql,postgresql,sqlite}`, `examples/spring5-tomcat9`, `examples/xfdl`로 실행 예제를 분리합니다.
 
+### 사용자 기능
+
+기존 Mapper를 확장 전용 XML 태그·주석·속성 추가 없이 사용합니다. VS Code 설정 `mybatis-syntax.dialect`는 Oracle(기본값), MySQL, PostgreSQL, SQLite를 선택하며 열린 Mapper 진단과 다음 포맷 요청에 반영됩니다. 표준 `databaseId`와 기존 매핑의 우선 의미는 유지합니다.
+
 ```mermaid
-flowchart TD
-  CLI[CLI Adapter] --> Core[TypeScript core]
-  VS[VS Code Adapter] --> Core
-  Config[공통 설정] --> Core
-  Core --> XML[XML CST와 Mapper 색인]
-  XML --> Dynamic[동적 SQL 모델과 원문 위치 매핑]
-  Dynamic --> Parser[SQLGlot 프로세스 Adapter]
-  Dynamic --> Format[SQL Formatter Adapter]
-  Parser --> Result[정규화 진단]
-  Format --> Edits[원문 텍스트 수정]
-  Grammar[TextMate embeddedLanguages] --> VS
+flowchart LR
+  Developer[개발자] --> Settings[VS Code 방언 설정]
+  Developer --> Highlight[구문 강조]
+  Developer --> Diagnostics[Mapper 및 SQL 진단]
+  Developer --> DocumentFormat[문서 포맷]
+  Developer --> SaveFormat[저장 시 포맷]
+  Developer --> Lint[CLI 검사]
+  Developer --> Check[CLI 포맷 확인]
+  Developer --> Write[CLI 포맷 쓰기]
+  CI[CI] --> Lint
+  CI --> Check
+  Settings --> Diagnostics
+  Settings --> DocumentFormat
+  Settings --> SaveFormat
 ```
+
+### 구성 요소 역할
+
+아래 이름은 역할을 설명하며 실제 클래스 이름이나 파일별 분할을 뜻하지 않습니다. 공유 Mapper 코어가 분석·원문 위치 매핑·보수적 포맷을 소유합니다. TextMate 강조는 SQL 검사 엔진과 별도로 동작합니다.
+
+```mermaid
+classDiagram
+  class CLIAdapter
+  class VSCodeAdapter
+  class SharedMapperCore
+  class SQLGlotPythonOnedir
+  class SQLFormatter
+  class TextMateGrammar
+  CLIAdapter --> SharedMapperCore : 검사 및 포맷
+  VSCodeAdapter --> SharedMapperCore : 진단 및 편집 요청
+  SharedMapperCore --> SQLGlotPythonOnedir : SQL 구문 검사
+  SharedMapperCore --> SQLFormatter : 정적 SQL 포맷
+  TextMateGrammar --> VSCodeAdapter : 별도 구문 강조 등록
+```
+
+### 열린 Mapper의 검사와 포맷
+
+```mermaid
+sequenceDiagram
+  actor Developer as 개발자
+  participant Editor as VS Code
+  participant Adapter as VS Code Adapter
+  participant Core as 공유 Mapper 코어
+  participant Engine as SQLGlot Python onedir
+  participant Formatter as SQL Formatter
+  alt Mapper 열기
+    Developer->>Editor: 기존 Mapper 열기
+  else 방언 설정 변경
+    Developer->>Editor: mybatis-syntax.dialect 변경
+  end
+  Editor->>Adapter: 열린 Mapper 분석 요청
+  Adapter->>Core: Mapper 문서와 선택 방언 전달
+  Core->>Core: XML 및 참조 분석과 SQL 투영
+  Core->>Engine: 확정 가능한 SQL 검사
+  Engine-->>Core: 구문 결과와 SQL 위치
+  Core-->>Adapter: 원문 URI 및 UTF-16 위치 진단
+  Adapter-->>Editor: 진단 표시
+  alt 문서 포맷
+    Developer->>Editor: 문서 포맷 실행
+  else 저장 시 포맷 활성화
+    Developer->>Editor: 저장
+  end
+  Editor->>Adapter: 문서 포맷 Provider 요청
+  Adapter->>Core: 원문과 방언으로 포맷 요청
+  Core->>Formatter: 안전한 정적 SQL 구간 포맷
+  Formatter-->>Core: 포맷된 SQL
+  Core-->>Adapter: 원문 범위별 텍스트 편집
+  Adapter-->>Editor: 편집 반환 및 적용
+```
+
+OGNL과 런타임 데이터는 실행하지 않습니다. 불확정 동적 SQL은 검사 생략 경고로 표시하고 안전하지 않은 SQL 포맷 구간은 보존합니다. SQL 파싱 성공은 DB 스키마·함수·버전 또는 실행 성공을 보장하지 않습니다. 구현 브랜치의 설치 확장 호스트 검증은 네 방언 전환, 열린 Mapper 진단, 포맷 편집 반환 및 요청 전후 XML 무변경을 확인했습니다. 포맷 실행 시에는 사용자가 요청한 편집이 적용됩니다. 근거는 해당 브랜치의 `docs/DIALECT-VERIFICATION.md`와 `docs/DIALECT-HOST-RESULT.json`이며 이 develop 문서 커밋에는 포함하지 않습니다.
+
 
 ## 공유 Interface와 실행 환경
 
