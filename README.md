@@ -38,3 +38,34 @@ Oracle, MySQL, PostgreSQL, SQLite 각각의 Mapper 예제로 구문 강조, 진�
 - [MyBatis-Spring 설정](https://mybatis.org/spring/factorybean.html)
 
 VS Code 설정의 **MyBatis Syntax › Dialect** (`mybatis-syntax.dialect`)에서 Oracle(기본값), MySQL, PostgreSQL, SQLite를 선택합니다. 열린 Mapper의 진단과 다음 포맷 요청에 즉시 반영되며 XML 수정은 필요하지 않습니다. 기존 `databaseId`와 `mybatis-syntax.json`의 `databaseIds` 매핑은 계속 우선 적용됩니다.
+
+## 설치 (macOS Apple Silicon)
+
+배포 지원 대상은 macOS arm64의 로컬 VS Code입니다. Intel Mac, Windows,
+Linux 및 Remote SSH/컨테이너 실행은 아직 지원하지 않습니다.
+[GitHub Releases](https://github.com/hepheir/vscode-mybatis/releases)에서
+`mybatis-syntax-VERSION-darwin-arm64.vsix` 자산이 있는 버전을 다운로드하세요.
+기존 v1.0.0에는 VSIX가 없으며 다음 자동 릴리스부터 첨부됩니다.
+VS Code 확장 보기의 `…` → `Install from VSIX…`에서 파일을 선택하거나
+`code --install-extension ./mybatis-syntax-VERSION-darwin-arm64.vsix`를 실행합니다.
+Python과 SQLGlot onedir 런타임이 포함되어 별도 Python 설치가 필요 없습니다.
+
+CLI는 소스에서 설치합니다(macOS arm64, Node.js 22+, Python 3.11 필요).
+
+```sh
+npm ci
+python3 -m venv .venv
+.venv/bin/python -m pip install -r engines/sqlglot/requirements.txt
+PYTHON=.venv/bin/python npm run package:vsix
+npm install -g .
+mybatis-syntax lint ./mappers
+```
+
+개발용 VSIX는 `npm run package:vsix`로 `artifacts/`에 생성합니다.
+Python 가상환경을 사용한다면 위와 같이 PYTHON을 지정하세요.
+main 자동 릴리스는 태그 버전을 VSIX 내부 manifest에도 적용합니다.
+재실행 시 이미 업로드된 동일 이름 자산은 유지하고 누락 자산만 복구합니다.
+
+공식 안내: [VSIX 패키징](https://code.visualstudio.com/api/working-with-extensions/publishing-extension),
+[VSIX 설치](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace),
+[GitHub arm64 러너](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).

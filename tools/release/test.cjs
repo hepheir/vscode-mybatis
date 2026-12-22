@@ -18,3 +18,9 @@ test('retry repairs missing release and duplicate is no-op',async()=>{
 test('lookup errors cannot create releases',async()=>{
  await assert.rejects(ensureRelease('v1.0.0','abc','notes',async()=>({status:403})),/403/);
 });
+test('asset retry distinguishes completed and interrupted upload',()=>{
+ const {hasUploadedAsset}=require('./run.cjs');
+ assert.equal(hasUploadedAsset([{name:'a.vsix',state:'uploaded'}],'a.vsix'),true);
+ assert.equal(hasUploadedAsset([{name:'a.vsix',state:'starter'}],'a.vsix'),false);
+ assert.equal(hasUploadedAsset([],'a.vsix'),false);
+});
