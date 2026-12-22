@@ -1,0 +1,7 @@
+**
+!package.json
+!README.md
+!LICENSE
+!build/vscode/src/extension.js
+!packages/vscode/syntaxes/**
+!runtime/darwin-arm64/**
