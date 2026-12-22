@@ -1,7 +1,7 @@
 export {defaultConfig,loadConfig} from './config';
 import {parse} from '@xml-tools/parser';
 import {CstNode, IToken} from 'chevrotain';
-import {spawnSync} from 'node:child_process';
+import {execFile,spawnSync} from 'node:child_process';
 import {format as sqlFormat} from 'sql-formatter';
 export type Dialect='oracle'|'mysql'|'postgres'|'sqlite';
 export interface Document {uri:string;text:string}
@@ -40,6 +40,22 @@ function projection(text:string,start:number):{sql:string;map:number[]} {
 }
 export function pythonEngine(executable:string,script?:string):SqlEngine {
  return (sql,dialect)=>{const r=spawnSync(executable,script?[script]:[],{input:JSON.stringify({sql,dialect})+'\n',encoding:'utf8',timeout:10000,maxBuffer:1024*1024});if(r.error||r.status!==0)throw new Error(`SQL engine unavailable: ${r.error?.message??r.stderr}`);return JSON.parse(r.stdout.trim()) as SqlResult;};
+}
+export async function analyzeAsync(documents:Document[],config:Config,executable:string,signal:AbortSignal):Promise<Diagnostic[]> {
+ const requests:{sql:string;dialect:Dialect}[]=[];
+ analyze(documents,config,(sql,dialect)=>{requests.push({sql,dialect});return {ok:true};});
+ if(signal.aborted)throw new Error('Analysis cancelled');
+ if(!requests.length)return analyze(documents,config,()=>({ok:true}));
+ const results=await new Promise<SqlResult[]>((resolve,reject)=>{
+  const child=execFile(executable,[],{signal,timeout:10000,maxBuffer:16*1024*1024},(error,stdout)=>{
+   if(error){reject(error);return;}
+   try {const rows=stdout.trim().split('\n').map((line:string)=>JSON.parse(line) as SqlResult);if(rows.length!==requests.length)throw new Error('Invalid SQL engine response count');resolve(rows);}catch(e){reject(e);}
+  });
+  child.stdin!.on('error',()=>{});
+  child.stdin!.end(requests.map(r=>JSON.stringify(r)).join('\n')+'\n');
+ });
+ if(signal.aborted)throw new Error('Analysis cancelled');
+ let cursor=0;return analyze(documents,config,()=>results[cursor++]);
 }
 export function analyze(documents:Document[],config:Config,engine:SqlEngine):Diagnostic[]{
  const diagnostics:Diagnostic[]=[];const loaded=documents.map(doc=>({doc,...read(doc)}));
