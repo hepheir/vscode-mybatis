@@ -1,3 +1,5 @@
+import {format as prettierFormat} from 'prettier/standalone';
+import xmlPlugin from '@prettier/plugin-xml';
 export {defaultConfig,loadConfig} from './config';
 import {parse} from '@xml-tools/parser';
 import {CstNode, IToken} from 'chevrotain';
@@ -136,3 +138,28 @@ export function format(document:Document,config:Config):{edits:Edit[];diagnostic
  return {edits,diagnostics:parsed.diagnostics};
 }
 export function applyEdits(text:string,edits:Edit[]):string {for(const e of [...edits].sort((a,b)=>b.start-a.start))text=text.slice(0,e.start)+e.text+text.slice(e.end);return text;}
+
+// Keep each mapper child body opaque while XML layout is formatted. SQL and
+// dynamic-tag boundaries are restored byte-for-byte before conservative SQL edits.
+export async function formatDocument(document:Document,config:Config):Promise<{edits:Edit[];diagnostics:Diagnostic[]}> {
+ const parsed=read(document);
+ if(!parsed.root||parsed.diagnostics.length)return {edits:[],diagnostics:parsed.diagnostics};
+ if(parsed.root.name!=='mapper')return {edits:[],diagnostics:[]};
+ try {
+  let masked=document.text;const bodies:{marker:string;text:string}[]=[];
+  for(const e of [...parsed.root.children].reverse()){
+   if(e.bodyEnd<=e.bodyStart)continue;
+   const marker=`MYBATIS_OPAQUE_BODY_${bodies.length}_END`;
+   if(document.text.includes(marker))throw Error('Marker collision');
+   bodies.push({marker,text:document.text.slice(e.bodyStart,e.bodyEnd)});
+   masked=masked.slice(0,e.bodyStart)+marker+masked.slice(e.bodyEnd);
+  }
+  let xml=await prettierFormat(masked,{parser:'xml',plugins:[xmlPlugin],xmlWhitespaceSensitivity:'strict',xmlQuoteAttributes:'preserve'});
+  for(const {marker,text} of bodies){if(xml.split(marker).length!==2)throw Error('Body marker changed');xml=xml.replace(marker,()=>text);}
+  const intermediate={uri:document.uri,text:xml};
+  const sql=format(intermediate,config);
+  if(sql.diagnostics.some(d=>d.severity==='error'))return {edits:[],diagnostics:sql.diagnostics};
+  const text=applyEdits(xml,sql.edits);
+  return {edits:text===document.text?[]:[{start:0,end:document.text.length,text}],diagnostics:sql.diagnostics};
+ }catch{return {edits:[],diagnostics:[{uri:document.uri,start:0,end:0,code:'format',message:'XML formatting failed; original document preserved',severity:'error'}]};}
+}
