@@ -5,3 +5,5 @@
 !build/vscode/src/extension.js
 !packages/vscode/syntaxes/**
 !runtime/darwin-arm64/**
+
+!build/server/src/server.js

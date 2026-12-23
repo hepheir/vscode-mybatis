@@ -1,0 +1,12 @@
+2026-12-23 23:35:57.118 [info] Local language server starting
+2026-12-23 23:35:57.209 [info] Local language server started
+2026-12-23 23:35:57.218 [info] [Info  - 오후 11:35:57] Local language server ready
+2026-12-23 23:36:01.362 [info] [Info  - 오후 11:36:01] Diagnostics completed documents=1 diagnostics=1
+2026-12-23 23:36:01.414 [info] [Info  - 오후 11:36:01] Document formatting requested
+2026-12-23 23:36:01.966 [info] [Info  - 오후 11:36:01] Document formatting completed edits=1
+2026-12-23 23:36:02.178 [info] [Info  - 오후 11:36:02] Document formatting requested
+2026-12-23 23:36:02.746 [info] [Info  - 오후 11:36:02] Document formatting completed edits=1
+2026-12-23 23:36:03.157 [info] [Error - 오후 11:36:03] Diagnostics failed; verify runtime and configuration. Contents omitted.
+2026-12-23 23:36:04.608 [info] Local language server stopping
+2026-12-23 23:36:04.608 [info] [Info  - 오후 11:36:04] Local language server shutdown
+2026-12-23 23:36:04.609 [info] Local language server stopped
