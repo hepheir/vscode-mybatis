@@ -39,6 +39,24 @@ Oracle, MySQL, PostgreSQL, SQLite 각각의 Mapper 예제로 구문 강조, 진�
 
 VS Code 설정의 **MyBatis Syntax › Dialect** (`mybatis-syntax.dialect`)에서 Oracle(기본값), MySQL, PostgreSQL, SQLite를 선택합니다. 열린 Mapper의 진단과 다음 포맷 요청에 즉시 반영되며 XML 수정은 필요하지 않습니다. 기존 `databaseId`와 `mybatis-syntax.json`의 `databaseIds` 매핑은 계속 우선 적용됩니다.
 
+## develop 소스 한 명령 설치 (macOS Apple Silicon)
+
+필수: macOS arm64, Git, Node.js 22+ 및 npm, Python 3.9+ (`venv`/pip 포함), VS Code의 `code` CLI, 인터넷 연결. VS Code에서 `Shell Command: Install 'code' command in PATH`를 먼저 실행합니다. Intel Mac/Windows/Linux/Remote 환경은 지원하지 않습니다.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hepheir/vscode-mybatis/develop/scripts/install-develop.sh | sh
+```
+
+이 명령은 현재 develop 소스를 실행합니다. 실행 전 스크립트를 검토하려면 URL을 파일로 내려받아 확인한 뒤 `sh 파일명`으로 실행하세요. 임시 clone과 Python 가상환경에서 `npm ci` 및 기존 onedir 런타임/VSIX 패키징을 실행하며 실제 clone 커밋 SHA를 출력합니다. 빌드가 성공한 다음에만 `code --install-extension --force`를 호출합니다. 사용자 체크아웃은 사용하지 않으며 종료·실패 시 임시 clone/가상환경을 정리합니다. 빌드 실패는 기존 확장을 변경하지 않습니다. 마지막 설치 명령 자체의 중단/오류 복구는 VS Code CLI에 따르며 기존 확장을 먼저 삭제하지 않습니다.
+
+격리 검증 또는 별도 프로필 설치:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hepheir/vscode-mybatis/develop/scripts/install-develop.sh | sh -s -- --user-data-dir /tmp/mybatis-install-user --extensions-dir /tmp/mybatis-install-extensions
+```
+
+추가 인수는 VS Code CLI에 그대로 전달합니다. 반복 실행 시 같은 확장을 다시 설치합니다. 테스트용 `MYBATIS_REPOSITORY` 환경변수로 저장소 clone 주소를 지정할 수 있으나 브랜치는 항상 develop입니다. Node/Python 의존성은 임시 경로에만 설치합니다.
+
 ## 설치 (macOS Apple Silicon)
 
 배포 지원 대상은 macOS arm64의 로컬 VS Code입니다. Intel Mac, Windows,
