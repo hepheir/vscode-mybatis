@@ -1,0 +1,7 @@
+{
+  "exit": 128,
+  "existingHash": "0baf6c0053a4115b474bea5a07cadf2ed6bf68e28d3c7e218b32049891766788",
+  "unchanged": true,
+  "tempClean": true,
+  "log": "fatal: repository '/tmp/mybatis-no-such-repository' does not exist\n"
+}
