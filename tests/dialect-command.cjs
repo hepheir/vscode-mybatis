@@ -1,0 +1,9 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),ts=require('typescript');
+test('dialect Quick Pick uses manifest/current choice and updates correct scope; cancel is inert',async()=>{
+ let command,selection='mysql',folder={},updates=[],itemsSeen;const disposable={dispose(){}};const watch={onDidCreate:()=>disposable,onDidDelete:()=>disposable,onDidChange:()=>disposable};
+ const settings={get:()=> 'oracle',update:async(...x)=>updates.push(x)};
+ const vscode={window:{activeTextEditor:{document:{languageId:'mybatis',uri:{}}},createOutputChannel:()=>({info(){},error(){}}),showQuickPick:async items=>{itemsSeen=items;return items.find(x=>x.value===selection)}},workspace:{getWorkspaceFolder:()=>folder,getConfiguration:()=>settings,createFileSystemWatcher:()=>watch,onDidChangeWorkspaceFolders:()=>disposable,onDidChangeConfiguration:()=>disposable},commands:{registerCommand:(_,f)=>{command=f;return disposable}},ConfigurationTarget:{WorkspaceFolder:3,Global:1}};
+ const code=ts.transpileModule(fs.readFileSync('packages/vscode/src/extension.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;const exports={};vm.runInNewContext(code,{exports,require:n=>n==='vscode'?vscode:n==='vscode-languageclient/node'?{LanguageClient:class{onRequest(){}async start(){}},TransportKind:{ipc:1}}:n==='../../core/src'?require('../build/core/src'):require(n),process});
+ await exports.activate({subscriptions:[],asAbsolutePath:x=>x,extension:{packageJSON:require('../package.json')}});await command();assert.deepEqual(updates,[['dialect','mysql',3]]);assert.equal(itemsSeen.find(x=>x.value==='oracle').description,'Current selection');
+ selection=undefined;await command();assert.equal(updates.length,1);folder=undefined;selection='sqlite';await command();assert.deepEqual(updates[1],['dialect','sqlite',1]);
+});

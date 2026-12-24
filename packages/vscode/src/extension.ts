@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import {join} from 'node:path';
-import {Config,loadConfig} from '../../core/src';
+import {Config,loadConfig,defaultConfig} from '../../core/src';
 import {LanguageClient,TransportKind} from 'vscode-languageclient/node';
 let client:LanguageClient|undefined;let output:vscode.LogOutputChannel|undefined;
 export async function activate(context:vscode.ExtensionContext):Promise<void>{
@@ -14,6 +14,21 @@ export async function activate(context:vscode.ExtensionContext):Promise<void>{
  const invalidate=():void=>{workspaceUris=undefined;void client?.sendNotification('mybatis/invalidate');};
  const invalidateConfig=():void=>{configurations.clear();void client?.sendNotification('mybatis/invalidate');};
  context.subscriptions.push(xmlWatcher,configWatcher,xmlWatcher.onDidCreate(invalidate),xmlWatcher.onDidDelete(invalidate),configWatcher.onDidCreate(invalidateConfig),configWatcher.onDidChange(invalidateConfig),configWatcher.onDidDelete(invalidateConfig),vscode.workspace.onDidChangeWorkspaceFolders(()=>{invalidate();invalidateConfig();}));
+ context.subscriptions.push(vscode.commands.registerCommand('mybatis-syntax.selectSqlDialect',async()=>{
+  const editor=vscode.window.activeTextEditor;
+  const uri=editor?.document.languageId==='mybatis'?editor.document.uri:undefined;
+  const folder=uri?vscode.workspace.getWorkspaceFolder(uri):undefined;
+  const settings=vscode.workspace.getConfiguration('mybatis-syntax',uri);
+  const current=settings.get<string>('dialect','oracle');
+  const manifest=context.extension.packageJSON as {contributes:{configuration:{properties:Record<string,{enum?:string[];enumDescriptions?:string[]}>}}};
+  const property=manifest.contributes.configuration.properties['mybatis-syntax.dialect'];
+  const supported=defaultConfig().dialects;
+  const items=(property.enum??supported).filter(value=>supported.includes(value as Config['dialects'][number])).map((value,index)=>({label:property.enumDescriptions?.[index]??value,description:value===current?'Current selection':undefined,value}));
+  const selected=await vscode.window.showQuickPick(items,{title:'MyBatis: Select SQL Dialect',placeHolder:`Current: ${current} · ${folder?'workspace folder':'user'} settings`});
+  if(!selected)return;
+  await settings.update('dialect',selected.value,folder?vscode.ConfigurationTarget.WorkspaceFolder:vscode.ConfigurationTarget.Global);
+  log.info(`SQL dialect updated scope=${folder?'folder':'user'}`);
+ }));
  const executable=context.asAbsolutePath(join('runtime',`${process.platform}-${process.arch}`,'engine-dir'));
  client=new LanguageClient('mybatis-syntax','MyBatis Syntax',{module:context.asAbsolutePath('build/server/src/server.js'),transport:TransportKind.ipc},{documentSelector:[{scheme:'file',language:'mybatis'}],outputChannel:log,initializationOptions:{executable}});
  client.onRequest('mybatis/context',async(p:{uri:string;documents:boolean})=>{

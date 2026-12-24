@@ -109,6 +109,12 @@
           "description": "Explicit LSP protocol tracing. Verbose traces may contain document contents."
         }
       }
-    }
+    },
+    "commands": [
+      {
+        "command": "mybatis-syntax.selectSqlDialect",
+        "title": "MyBatis: Select SQL Dialect"
+      }
+    ]
   }
 }
