@@ -107,6 +107,22 @@
           ],
           "default": "off",
           "description": "Explicit LSP protocol tracing. Verbose traces may contain document contents."
+        },
+        "mybatis-syntax.keywordCase": {
+          "type": "string",
+          "enum": [
+            "upper",
+            "lower",
+            "preserve"
+          ],
+          "enumDescriptions": [
+            "Uppercase SQL keywords (default).",
+            "Lowercase SQL keywords.",
+            "Preserve original SQL keyword case."
+          ],
+          "default": "upper",
+          "scope": "resource",
+          "description": "SQL keyword case. Identifiers, strings and MyBatis parameters are preserved."
         }
       }
     },

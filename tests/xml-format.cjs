@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {formatDocument,applyEdits,analyze}=require('../build/core/src');
-const config={dialects:['oracle'],databaseIds:{oracle:'oracle'}};
+const config={keywordCase:'preserve',dialects:['oracle'],databaseIds:{oracle:'oracle'}};
 for(const body of ['select #{first} from dual where id = #{second}','select * from t<if test="true"> where a=#{a}</if> and b=#{b}','<![CDATA[select #{a} from dual where 1 < 2]]>','select /*+ INDEX(t ix) */ #{a} from t -- keep\nwhere x &lt; #{b}'])test('XML+SQL is idempotent and preserves bindings: '+body,async()=>{
  const doc={uri:'format.xml',text:`<mapper namespace="n"><select  id = "a">${body}</select></mapper>`};
  const first=await formatDocument(doc,config);assert.deepEqual(first.diagnostics,[]);const text=applyEdits(doc.text,first.edits);

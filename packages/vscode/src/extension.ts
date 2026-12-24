@@ -5,7 +5,7 @@ import {LanguageClient,TransportKind} from 'vscode-languageclient/node';
 let client:LanguageClient|undefined;let output:vscode.LogOutputChannel|undefined;
 export async function activate(context:vscode.ExtensionContext):Promise<void>{
  const log=vscode.window.createOutputChannel('MyBatis Syntax',{log:true});output=log;log.info('Local language server starting');context.subscriptions.push(log);
- const config=(uri:vscode.Uri):Config=>{const folder=vscode.workspace.getWorkspaceFolder(uri);const loaded=loadConfig(folder?join(folder.uri.fsPath,'mybatis-syntax.json'):undefined);return {...loaded,dialects:[vscode.workspace.getConfiguration('mybatis-syntax',uri).get<Config['dialects'][number]>('dialect','oracle')]};};
+ const config=(uri:vscode.Uri):Config=>{const folder=vscode.workspace.getWorkspaceFolder(uri);const loaded=loadConfig(folder?join(folder.uri.fsPath,'mybatis-syntax.json'):undefined);const sqlSettings=vscode.workspace.getConfiguration('mybatis-syntax',uri);const inspected=sqlSettings.inspect<Config['keywordCase']>('keywordCase');const keywordCase=inspected?.workspaceFolderValue??inspected?.workspaceValue??inspected?.globalValue;return {...loaded,keywordCase:keywordCase??loaded.keywordCase,dialects:[vscode.workspace.getConfiguration('mybatis-syntax',uri).get<Config['dialects'][number]>('dialect','oracle')]};};
  const configurations=new Map<string,Config>();
  const cachedConfig=(uri:vscode.Uri):Config=>{const key=uri.toString();let value=configurations.get(key);if(!value){value=config(uri);configurations.set(key,value);}return value;};
  let workspaceUris:Thenable<vscode.Uri[]>|undefined;

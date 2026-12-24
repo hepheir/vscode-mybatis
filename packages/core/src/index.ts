@@ -8,7 +8,7 @@ import {format as sqlFormat} from 'sql-formatter';
 export type Dialect='oracle'|'mysql'|'postgres'|'sqlite';
 export interface Document {uri:string;text:string}
 export interface Diagnostic {uri:string;start:number;end:number;code:string;message:string;severity:'error'|'warning'}
-export interface Config {dialects:Dialect[];databaseIds:Record<string,Dialect>}
+export interface Config {dialects:Dialect[];databaseIds:Record<string,Dialect>;keywordCase?:'upper'|'lower'|'preserve'}
 export interface SqlResult {ok:boolean;error?:string;line?:number;col?:number}
 export type SqlEngine=(sql:string,dialect:Dialect)=>SqlResult;
 export interface Edit {start:number;end:number;text:string}
@@ -118,7 +118,7 @@ export function format(document:Document,config:Config):{edits:Edit[];diagnostic
  const dialect=owner.attrs.databaseId?config.databaseIds[owner.attrs.databaseId]:config.dialects.length===1?config.dialects[0]:undefined;if(!dialect)continue;
  let start=e.bodyStart,end=e.bodyEnd;let raw=document.text.slice(start,end);const cdata=raw.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/);if(cdata){start+=raw.indexOf('<![CDATA[')+9;end=start+cdata[1].length;raw=cdata[1];}
  if(/[&]|<!|--|\/\*/.test(raw)||!/^\s*(select|insert|update|delete)\b/i.test(raw))continue;
- try {const text='\n'+sqlFormat(raw,{language:dialect==='oracle'?'plsql':dialect==='postgres'?'postgresql':dialect,paramTypes:{custom:[{regex:'[#\\$]\\{[^}]*\\}'}]}})+'\n';if(!cdata&&text.includes('<'))continue;if(text!==raw)edits.push({start,end,text});}catch{}}
+ try {const text='\n'+sqlFormat(raw,{keywordCase:config.keywordCase??'upper',language:dialect==='oracle'?'plsql':dialect==='postgres'?'postgresql':dialect,paramTypes:{custom:[{regex:'[#\\$]\\{[^}]*\\}'}]}})+'\n';if(!cdata&&text.includes('<'))continue;if(text!==raw)edits.push({start,end,text});}catch{}}
 
  // 부분 SQL은 줄바꿈과 토큰 사이 공백을 유지하고 기존 들여쓰기만 교정합니다.
  const indentFragments=(e:Element,depth:number,dynamic:boolean):void=>{
