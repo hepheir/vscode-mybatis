@@ -1,0 +1,39 @@
+{
+  "initialDiagnostics": 2,
+  "items": [
+    {
+      "label": "Oracle",
+      "value": "oracle"
+    },
+    {
+      "label": "MySQL",
+      "description": "Current selection",
+      "value": "mysql"
+    },
+    {
+      "label": "PostgreSQL",
+      "value": "postgres"
+    },
+    {
+      "label": "SQLite",
+      "value": "sqlite"
+    }
+  ],
+  "pickOptions": {
+    "title": "MyBatis: Select SQL Dialect",
+    "placeHolder": "Current: mysql · user settings"
+  },
+  "mysqlDiagnostics": [
+    "[oracle] Invalid expression / Unexpected token"
+  ],
+  "databaseIdPreserved": true,
+  "cancelUnchanged": true,
+  "cases": {
+    "upper": "<mapper namespace=\"n\"><select id=\"a\">\nSELECT\n  `MixedId`\nFROM\n  `MyTable`\n</select><select id=\"fixed\" databaseId=\"oracle\">select `x` from `y`</select></mapper>\n",
+    "lower": "<mapper namespace=\"n\"><select id=\"a\">\nselect\n  `MixedId`\nfrom\n  `MyTable`\n</select><select id=\"fixed\" databaseId=\"oracle\">select `x` from `y`</select></mapper>\n",
+    "preserve": "<mapper namespace=\"n\"><select id=\"a\">\nselect\n  `MixedId`\nfrom\n  `MyTable`\n</select><select id=\"fixed\" databaseId=\"oracle\">select `x` from `y`</select></mapper>\n"
+  },
+  "savedCases": true,
+  "userScope": true,
+  "ok": true
+}

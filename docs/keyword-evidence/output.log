@@ -1,0 +1,20 @@
+2026-12-24 09:20:25.198 [info] Local language server starting
+2026-12-24 09:20:25.333 [info] Local language server started
+2026-12-24 09:20:25.343 [info] [Info  - 오전 9:20:25] Local language server ready
+2026-12-24 09:20:29.847 [info] [Info  - 오전 9:20:29] Diagnostics completed documents=1 diagnostics=2
+2026-12-24 09:20:29.996 [info] SQL dialect updated scope=folder
+2026-12-24 09:20:30.456 [info] [Info  - 오전 9:20:30] Diagnostics completed documents=1 diagnostics=1
+2026-12-24 09:20:30.961 [info] [Info  - 오전 9:20:30] Document formatting requested
+2026-12-24 09:20:30.989 [info] [Info  - 오전 9:20:30] Document formatting completed edits=1
+2026-12-24 09:20:31.071 [info] [Info  - 오전 9:20:31] Document formatting requested
+2026-12-24 09:20:31.073 [info] [Info  - 오전 9:20:31] Document formatting completed edits=1
+2026-12-24 09:20:31.747 [info] [Info  - 오전 9:20:31] Document formatting requested
+2026-12-24 09:20:31.749 [info] [Info  - 오전 9:20:31] Document formatting completed edits=1
+2026-12-24 09:20:31.765 [info] [Info  - 오전 9:20:31] Document formatting requested
+2026-12-24 09:20:31.766 [info] [Info  - 오전 9:20:31] Document formatting completed edits=1
+2026-12-24 09:20:32.416 [info] [Info  - 오전 9:20:32] Diagnostics completed documents=1 diagnostics=1
+2026-12-24 09:20:32.438 [info] [Info  - 오전 9:20:32] Document formatting requested
+2026-12-24 09:20:32.439 [info] [Info  - 오전 9:20:32] Document formatting completed edits=1
+2026-12-24 09:20:32.455 [info] [Info  - 오전 9:20:32] Document formatting requested
+2026-12-24 09:20:32.456 [info] [Info  - 오전 9:20:32] Document formatting completed edits=1
+2026-12-24 09:20:32.525 [info] SQL dialect updated scope=user

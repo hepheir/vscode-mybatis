@@ -1,0 +1,5 @@
+{
+  "upper": "<mapper namespace=\"n\"><select id=\"a\">\nSELECT\n  MixedId\nFROM\n  MyTable\n</select></mapper>\n",
+  "lower": "<mapper namespace=\"n\"><select id=\"a\">\nselect\n  MixedId\nfrom\n  MyTable\n</select></mapper>\n",
+  "preserve": "<mapper namespace=\"n\"><select id=\"a\">\nselect\n  MixedId\nfrom\n  MyTable\n</select></mapper>\n"
+}

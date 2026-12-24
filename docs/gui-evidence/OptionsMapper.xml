@@ -1,0 +1,6 @@
+<mapper namespace="n"><select id="a">
+select
+  `MixedId`
+from
+  `MyTable`
+</select><select id="fixed" databaseId="oracle">select `x` from `y`</select></mapper>
