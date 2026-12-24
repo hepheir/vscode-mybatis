@@ -7,7 +7,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "tsc && esbuild packages/vscode/src/extension.ts --bundle --platform=node --external:vscode --outfile=build/vscode/src/extension.js",
+    "build": "tsc && esbuild packages/vscode/src/extension.ts --bundle --platform=node --external:vscode --outfile=build/vscode/src/extension.js && esbuild packages/server/src/server.ts --bundle --platform=node --outfile=build/server/src/server.js",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test tests/*.cjs",
     "package:vsix": "node scripts/package-vsix.cjs"
@@ -17,8 +17,13 @@
   "license": "MIT",
   "type": "commonjs",
   "dependencies": {
+    "@prettier/plugin-xml": "3.4.2",
     "@xml-tools/parser": "1.0.11",
-    "sql-formatter": "15.6.10"
+    "prettier": "3.10.3",
+    "sql-formatter": "15.6.10",
+    "vscode-languageclient": "9.0.1",
+    "vscode-languageserver": "9.0.1",
+    "vscode-languageserver-textdocument": "1.0.12"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
@@ -92,8 +97,40 @@
           "default": "oracle",
           "scope": "resource",
           "description": "SQL dialect used to diagnose and format Mapper statements without databaseId. Standard databaseId mappings remain authoritative."
+        },
+        "mybatis-syntax.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Explicit LSP protocol tracing. Verbose traces may contain document contents."
+        },
+        "mybatis-syntax.keywordCase": {
+          "type": "string",
+          "enum": [
+            "upper",
+            "lower",
+            "preserve"
+          ],
+          "enumDescriptions": [
+            "Uppercase SQL keywords (default).",
+            "Lowercase SQL keywords.",
+            "Preserve original SQL keyword case."
+          ],
+          "default": "upper",
+          "scope": "resource",
+          "description": "SQL keyword case. Identifiers, strings and MyBatis parameters are preserved."
         }
       }
-    }
+    },
+    "commands": [
+      {
+        "command": "mybatis-syntax.selectSqlDialect",
+        "title": "MyBatis: Select SQL Dialect"
+      }
+    ]
   }
 }

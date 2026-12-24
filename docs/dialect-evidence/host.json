@@ -1,0 +1,101 @@
+{
+  "observations": 174,
+  "first": {
+    "dialect": "oracle",
+    "scope": {
+      "key": "mybatis-syntax.dialect",
+      "defaultValue": "oracle"
+    },
+    "diagnostics": [],
+    "edits": [
+      {
+        "range": [
+          {
+            "line": 0,
+            "character": 109
+          },
+          {
+            "line": 0,
+            "character": 109
+          }
+        ],
+        "newText": "\n"
+      },
+      {
+        "range": [
+          {
+            "line": 0,
+            "character": 115
+          },
+          {
+            "line": 0,
+            "character": 115
+          }
+        ],
+        "newText": "\n"
+      },
+      {
+        "range": [
+          {
+            "line": 0,
+            "character": 116
+          },
+          {
+            "line": 0,
+            "character": 116
+          }
+        ],
+        "newText": " "
+      },
+      {
+        "range": [
+          {
+            "line": 0,
+            "character": 117
+          },
+          {
+            "line": 0,
+            "character": 118
+          }
+        ],
+        "newText": "\n"
+      },
+      {
+        "range": [
+          {
+            "line": 0,
+            "character": 122
+          },
+          {
+            "line": 0,
+            "character": 122
+          }
+        ],
+        "newText": "\n "
+      },
+      {
+        "range": [
+          {
+            "line": 0,
+            "character": 127
+          },
+          {
+            "line": 0,
+            "character": 127
+          }
+        ],
+        "newText": "\n"
+      }
+    ]
+  },
+  "last": {
+    "dialect": "oracle",
+    "scope": {
+      "key": "mybatis-syntax.dialect",
+      "defaultValue": "oracle"
+    },
+    "diagnostics": [
+      "[oracle] Invalid expression / Unexpected token"
+    ]
+  }
+}
